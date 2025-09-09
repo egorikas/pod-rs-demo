@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: demo-2c
+  labels:
+    app: demo
+    tier: web
+spec:
+  volumes:
+    - name: shared
+      emptyDir: {}
+  containers:
+    - name: web
+      image: webinar:v1
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 8080
+      env:
+        - name: POD_NAME
+          valueFrom: { fieldRef: { fieldPath: metadata.name } }
+      volumeMounts:
+        - name: shared
+          mountPath: /shared
+      readinessProbe:
+        httpGet: { path: /readyz, port: 8080 }
+        initialDelaySeconds: 2
+        periodSeconds: 5
+      livenessProbe:
+        httpGet: { path: /healthz, port: 8080 }
+        initialDelaySeconds: 2
+        periodSeconds: 5
+
+    - name: toolbox
+      image: busybox:1.36
+      command: ["sh","-c","sleep 365d"]   # keep a shell around
+      volumeMounts:
+        - name: shared
+          mountPath: /shared

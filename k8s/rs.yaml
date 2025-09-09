@@ -1,0 +1,50 @@
+# Указываем версию API для ReplicaSet
+apiVersion: apps/v1
+# Определяем тип ресурса — ReplicaSet
+kind: ReplicaSet
+# Метаданные ReplicaSet
+metadata:
+  # Имя ReplicaSet
+  name: demo-rs
+  # Метки для идентификации ReplicaSet
+  labels: { app: demo }
+# Спецификация ReplicaSet
+spec:
+  # Количество реплик (Pod'ов)
+  replicas: 3
+  # Селектор для выбора Pod'ов, которыми управляет ReplicaSet
+  selector:
+    # Метки, по которым ReplicaSet будет искать Pod'ы
+    matchLabels: { app: demo, tier: web }
+  # Шаблон для создания Pod'ов
+  template:
+    metadata:
+      # Метки, которые будут назначены создаваемым Pod'ам
+      labels: { app: demo, tier: web, version: v2 }
+    spec:
+      # Описание контейнеров внутри Pod'а
+      containers:
+        - # Имя контейнера
+          name: web
+          # Образ контейнера
+          image: webinar:v1
+          # Политика получения образа
+          imagePullPolicy: IfNotPresent
+          # Открываемые порты контейнера
+          ports: [{ containerPort: 8080 }]
+          # Переменные окружения для контейнера
+          env:
+            - # Имя переменной окружения
+              name: POD_NAME
+              # Получаем значение из поля метаданных Pod'а
+              valueFrom: { fieldRef: { fieldPath: metadata.name } }
+          # Readiness-проба для проверки готовности приложения
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          # Liveness-проба для проверки "живости" приложения
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 2
+            periodSeconds: 5

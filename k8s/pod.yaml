@@ -1,0 +1,59 @@
+# Указываем версию API Kubernetes
+apiVersion: v1
+# Определяем тип ресурса — Pod
+kind: Pod
+# Метаданные объекта
+metadata:
+  # Имя Pod'а
+  name: demo-pod
+  # Метки для идентификации Pod'а
+  labels:
+    # Метка приложения
+    app: demo
+# Спецификация Pod'а
+spec:
+  # Политика перезапуска контейнера
+  restartPolicy: Always
+  # Описание контейнеров внутри Pod'а
+  containers:
+    - # Имя контейнера
+      name: web
+      # Образ контейнера
+      image: webinar:v1
+      # Политика получения образа
+      imagePullPolicy: IfNotPresent
+      # Открываемые порты контейнера
+      ports:
+        - # Открываем порт 8080 внутри контейнера
+          containerPort: 8080
+      # Переменные окружения для контейнера
+      env:
+        - # Имя переменной окружения
+          name: POD_NAME
+          # Получаем значение из поля метаданных Pod'а
+          valueFrom:
+            fieldRef:
+              # Путь к полю метаданных
+              fieldPath: metadata.name
+      # Liveness-проба для проверки "живости" приложения
+      livenessProbe:
+        httpGet:
+          # Путь для проверки
+          path: /healthz
+          # Порт для проверки
+          port: 8080
+        # Задержка перед первой проверкой
+        initialDelaySeconds: 2
+        # Интервал между проверками
+        periodSeconds: 5
+      # Readiness-проба для проверки готовности приложения
+      readinessProbe:
+        httpGet:
+          # Путь для проверки
+          path: /readyz
+          # Порт для проверки
+          port: 8080
+        # Задержка перед первой проверкой
+        initialDelaySeconds: 2
+        # Интервал между проверками
+        periodSeconds: 5
